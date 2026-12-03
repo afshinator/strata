@@ -61,13 +61,16 @@ A missing index is a notice and exits `0` for `blast`: it is a report, so it nev
 Indexing costs nothing, so run it whenever. What it buys you is the count of things a change touches. On this repository, after appending one comment line to `src/lib/git.mjs`:
 
 ```
-strata blast — 2 changed file(s), working tree · tier regex
+strata blast — 1 changed file(s), working tree · tier regex
 direct importers     4
 tests touched        1
+owners               afshinator@users.noreply.github.com (5)
 
 risk    file                                                 fan-in  churn
 LOW     src/lib/git.mjs                                           4      5
-MEDIUM  README.md                                                 0     14
+
+affected tests
+  test/index.test.mjs
 
 direct importers (first 12 of 4)
   bin/strata.mjs
@@ -118,7 +121,7 @@ jq -r '.files[] | select(.tests|length>0) | "\(.path) -> \(.tests[0])"' .strata/
 
 ## What it does not do
 
-- **Reading order is not an onboarding guide yet.** A known bug ([`findings/T05-reading-order-inverted.md`](findings/T05-reading-order-inverted.md)) lists it backwards. It also starts with files that import nothing: here `.githooks/pre-push`, `.gitignore`, `AGENTS.md`, all Markdown and config, before any source. Use the fan-in and hotspot tables instead.
+- **Reading order is not an onboarding guide yet.** A known bug ([`findings/T05-reading-order-inverted.md`](findings/T05-reading-order-inverted.md)) lists it backwards. It also starts with files that import nothing: here `.githooks/pre-push`, `.github/workflows/check.yml`, `.gitignore`, `AGENTS.md`, all config and Markdown, before any source. Use the fan-in and hotspot tables instead.
 - **"Untested and depended on" means no conventionally named test**, not no coverage. `test/index.test.mjs` exercises files that section lists; the match is a basename convention plus an import edge.
 - **File granularity.** A change inside a function that leaves its signature alone is invisible to `blast`.
 - **Not a gate.** `blast` exits `0` when the index is missing, by design.
